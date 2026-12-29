@@ -1,0 +1,98 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF to Excel</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #eef3f0;
+      color: #15261e;
+      font-family: system-ui, sans-serif;
+    }
+    main {
+      max-width: 480px;
+      margin: 8vh auto;
+      padding: 28px;
+      background: #fff;
+      border-radius: 14px;
+      text-align: center;
+    }
+    h1 {
+      margin-top: 0;
+      color: #1d6f42;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 28px 12px;
+      border: 2px dashed #1d6f42;
+      border-radius: 10px;
+    }
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      font: inherit;
+      border: 0;
+      border-radius: 8px;
+      background: #1d6f42;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>PDF to Excel</h1>
+    <p>Select a PDF and download the Excel file.</p>
+    <input type="file" id="file" accept=".pdf">
+    <button id="btn">Convert to Excel</button>
+    <p id="msg"></p>
+  </main>
+
+  <script>
+    const API = "http://127.0.0.1:8000/convert";
+    const file = document.getElementById("file");
+    const btn = document.getElementById("btn");
+    const msg = document.getElementById("msg");
+
+    btn.onclick = async () => {
+      const pdf = file.files[0];
+      if (!pdf) {
+        msg.textContent = "Please select a PDF first.";
+        return;
+      }
+
+      const body = new FormData();
+      body.append("file", pdf);
+      btn.disabled = true;
+      msg.textContent = "Converting...";
+
+      try {
+        const res = await fetch(API, { method: "POST", body });
+        if (!res.ok) {
+          msg.textContent = "Conversion failed (error " + res.status + ").";
+          return;
+        }
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(await res.blob());
+        link.download = pdf.name.replace(/\.pdf$/i, "") + ".xlsx";
+        link.click();
+        msg.textContent = "Excel file downloaded successfully.";
+      } catch (error) {
+        msg.textContent = "Could not connect to the server.";
+      } finally {
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>
+```
